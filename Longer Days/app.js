@@ -1,6 +1,5 @@
 console.log("Longer Days app loaded");
 
-const BASELINE_DATE = "2025-12-21";
 const DEFAULT_COORDS = { lat: 51.5074, lng: -0.1278 };
 const DISPLAY_ZONE = "Europe/London";
 
@@ -24,6 +23,12 @@ function isoDateInZone(date = new Date(), zone = DISPLAY_ZONE) {
 
   const get = (type) => parts.find((part) => part.type === type).value;
   return `${get("year")}-${get("month")}-${get("day")}`;
+}
+
+function decemberBaseline(todayISO) {
+  const year = Number(todayISO.slice(0, 4));
+  const thisDecember = `${year}-12-21`;
+  return todayISO >= thisDecember ? thisDecember : `${year - 1}-12-21`;
 }
 
 function utcDateFromISO(dateISO) {
@@ -229,29 +234,43 @@ function drawChart(labels, values) {
 
 function render() {
   const todayISO = isoDateInZone();
-  const labels = dateRange(BASELINE_DATE, todayISO);
-  const baselineSunset = calculateSunset(BASELINE_DATE, state.lat, state.lng);
+  const baselineDate = decemberBaseline(todayISO);
+  const baselineLabel = new Intl.DateTimeFormat("en-GB", {
+    day: "numeric", month: "short", year: "numeric", timeZone: "UTC",
+  }).format(utcDateFromISO(baselineDate));
+  setText("baselineDate", baselineLabel);
+  setText("baselineLabel", `Baseline sunset (${baselineLabel})`);
+  setText("chartTitle", `Sunset difference vs ${baselineLabel}`);
+
+  const labels = dateRange(baselineDate, todayISO);
+  const baselineSunset = calculateSunset(baselineDate, state.lat, state.lng);
   const values = labels.map((dateISO) => {
     const sunset = calculateSunset(dateISO, state.lat, state.lng);
     return minutesLaterByClock(sunset, baselineSunset);
   });
 
   const todayMinutes = values[values.length - 1];
-  const yesterdayMinutes = values.length > 1 ? values[values.length - 2] : 0;
+  const yesterdaySunset = calculateSunset(addDaysISO(todayISO, -1), state.lat, state.lng);
+  const yesterdayMinutes = minutesLaterByClock(yesterdaySunset, baselineSunset);
   const gainedSinceYesterday = todayMinutes - yesterdayMinutes;
   const todaySunset = calculateSunset(todayISO, state.lat, state.lng);
 
+  const difference = Math.abs(todayMinutes);
+  const minuteLabel = difference === 1 ? "minute" : "minutes";
+  const comparison = todayMinutes === 0
+    ? "at the same time"
+    : `${difference} ${minuteLabel} ${todayMinutes > 0 ? "later" : "earlier"}`;
   document.getElementById("headline").innerHTML =
-    `Today sunset is <span class="highlight">${todayMinutes} minutes later</span> than on the shortest day.`;
+    `Today’s sunset is <span class="highlight">${comparison}</span> compared with ${baselineLabel}.`;
 
   setText("baselineSunset", baselineSunset.label);
   setText("todaySunset", todaySunset.label);
   setText("metaLine", `Location: ${state.lat.toFixed(4)}, ${state.lng.toFixed(4)} · London time`);
   setText("dailyLine", `Since yesterday: ${gainedSinceYesterday >= 0 ? "+" : ""}${gainedSinceYesterday} min`);
 
-  const totalDays = daysBetween(BASELINE_DATE, todayISO);
+  const totalDays = daysBetween(baselineDate, todayISO);
   const avg = totalDays > 0 ? todayMinutes / totalDays : 0;
-  setText("avgGain", `${avg.toFixed(2)} min/day`);
+  setText("avgGain", totalDays > 0 ? `${avg.toFixed(2)} min/day` : "—");
   setText("rangeLine", `${labels[0]} to ${labels[labels.length - 1]} (${labels.length} days)`);
 
   drawChart(labels, values);

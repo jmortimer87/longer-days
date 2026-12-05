@@ -15,7 +15,7 @@
       <div>
         <h1>Days are getting longer</h1>
         <p class="sub">
-          Comparing sunset time to the shortest day: <strong>21 Dec 2025</strong>
+          Comparing sunset time with <strong id="baselineDate">the December baseline</strong>
         </p>
       </div>
 
@@ -40,7 +40,7 @@
 
         <div class="mini">
           <div>
-            <div class="label">Baseline sunset (21 Dec 2025)</div>
+            <div class="label" id="baselineLabel">Baseline sunset</div>
             <div class="value" id="baselineSunset">-</div>
           </div>
 
@@ -50,7 +50,7 @@
           </div>
 
           <div>
-            <div class="label">Avg. gain/day (since baseline)</div>
+            <div class="label">Avg. change/day (since baseline)</div>
             <div class="value" id="avgGain">-</div>
           </div>
         </div>
@@ -58,7 +58,7 @@
 
       <div class="card chartCard">
         <div class="cardTop">
-          <h2>Minutes later vs 21 Dec 2025</h2>
+          <h2 id="chartTitle">Sunset difference</h2>
           <p class="small" id="rangeLine">-</p>
         </div>
 
@@ -75,6 +75,6 @@
     </section>
   </main>
 
-  <script src="app.js?v=2026-06-19-2"></script>
+  <script src="app.js?v=2026-12-05"></script>
 </body>
 </html>
