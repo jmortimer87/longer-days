@@ -4,12 +4,10 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <title>Longer Days</title>
-  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="style.css?v=dark-dashboard" />
 </head>
 
 <body>
-  <div class="bg-glow" aria-hidden="true"></div>
-
   <main class="wrap">
     <header class="top">
       <div>
@@ -23,8 +21,8 @@
         <button id="useGeoBtn" class="btn">Use my location</button>
 
         <div class="coords">
-          <input id="lat" type="number" step="0.0001" placeholder="lat" />
-          <input id="lng" type="number" step="0.0001" placeholder="lng" />
+          <input id="lat" type="number" step="0.0001" placeholder="Latitude" aria-label="Latitude" />
+          <input id="lng" type="number" step="0.0001" placeholder="Longitude" aria-label="Longitude" />
           <button id="applyCoords" class="btn btn-ghost">Apply</button>
         </div>
       </div>
@@ -75,6 +73,6 @@
     </section>
   </main>
 
-  <script src="app.js?v=2026-12-05"></script>
+  <script src="app.js?v=dark-dashboard"></script>
 </body>
 </html>
