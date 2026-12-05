@@ -183,7 +183,8 @@ function drawChart(labels, values) {
   const xFor = (index) => pad.left + (index / Math.max(1, values.length - 1)) * (width - pad.left - pad.right);
   const yFor = (value) => height - pad.bottom - ((value - min) / span) * (height - pad.top - pad.bottom);
 
-  ctx.strokeStyle = "rgba(31,41,51,0.08)";
+  const palette = getComputedStyle(canvas);
+  ctx.strokeStyle = palette.getPropertyValue("--chart-grid").trim();
   ctx.lineWidth = 1;
   for (let i = 0; i < 4; i += 1) {
     const y = pad.top + (i / 3) * (height - pad.top - pad.bottom);
@@ -194,8 +195,8 @@ function drawChart(labels, values) {
   }
 
   const fill = ctx.createLinearGradient(0, pad.top, 0, height - pad.bottom);
-  fill.addColorStop(0, "rgba(145,90,50,0.16)");
-  fill.addColorStop(1, "rgba(145,90,50,0)");
+  fill.addColorStop(0, palette.getPropertyValue("--chart-fill").trim());
+  fill.addColorStop(1, "transparent");
 
   ctx.beginPath();
   values.forEach((value, index) => {
@@ -210,11 +211,6 @@ function drawChart(labels, values) {
   ctx.fillStyle = fill;
   ctx.fill();
 
-  const line = ctx.createLinearGradient(pad.left, 0, width - pad.right, 0);
-  line.addColorStop(0, "rgba(145,90,50,0.95)");
-  line.addColorStop(0.55, "rgba(210,125,75,0.9)");
-  line.addColorStop(1, "rgba(90,140,125,0.85)");
-
   ctx.beginPath();
   values.forEach((value, index) => {
     const x = xFor(index);
@@ -222,14 +218,14 @@ function drawChart(labels, values) {
     if (index === 0) ctx.moveTo(x, y);
     else ctx.lineTo(x, y);
   });
-  ctx.strokeStyle = line;
+  ctx.strokeStyle = palette.getPropertyValue("--chart-line").trim();
   ctx.lineWidth = 2;
   ctx.stroke();
 
-  ctx.fillStyle = "rgba(31,41,51,0.55)";
+  ctx.fillStyle = palette.getPropertyValue("--muted").trim();
   ctx.font = "12px system-ui, sans-serif";
   ctx.fillText(String(Math.round(max)), 4, yFor(max) + 4);
-  ctx.fillText(String(Math.round(min)), 4, yFor(min) + 4);
+  if (min !== max) ctx.fillText(String(Math.round(min)), 4, yFor(min) + 4);
 }
 
 function render() {
