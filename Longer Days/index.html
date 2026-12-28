@@ -1,78 +1,89 @@
-<!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>Longer Days</title>
-  <link rel="stylesheet" href="style.css?v=dark-dashboard" />
-</head>
-
-<body>
-  <main class="wrap">
-    <header class="top">
-      <div>
-        <h1>Days are getting longer</h1>
-        <p class="sub">
-          Comparing sunset time with <strong id="baselineDate">the December baseline</strong>
-        </p>
-      </div>
-
-      <div class="controls">
-        <button id="useGeoBtn" class="btn">Use my location</button>
-
-        <div class="coords">
-          <input id="lat" type="number" step="0.0001" placeholder="Latitude" aria-label="Latitude" />
-          <input id="lng" type="number" step="0.0001" placeholder="Longitude" aria-label="Longitude" />
-          <button id="applyCoords" class="btn btn-ghost">Apply</button>
-        </div>
-      </div>
-    </header>
-
-    <section class="grid">
-      <div class="card hero">
-        <div class="kicker">Today</div>
-        <div class="big" id="headline">Loading...</div>
-
-        <div class="meta" id="metaLine">-</div>
-        <div class="meta" id="dailyLine">-</div>
-
-        <div class="mini">
-          <div>
-            <div class="label" id="baselineLabel">Baseline sunset</div>
-            <div class="value" id="baselineSunset">-</div>
-          </div>
-
-          <div>
-            <div class="label">Today's sunset</div>
-            <div class="value" id="todaySunset">-</div>
-          </div>
-
-          <div>
-            <div class="label">Avg. change/day (since baseline)</div>
-            <div class="value" id="avgGain">-</div>
-          </div>
-        </div>
-      </div>
-
-      <div class="card chartCard">
-        <div class="cardTop">
-          <h2 id="chartTitle">Sunset difference</h2>
-          <p class="small" id="rangeLine">-</p>
-        </div>
-
-        <div class="chartWrap">
-          <canvas id="chart" height="120"></canvas>
-        </div>
-      </div>
-
-      <div class="card footnote">
-        <p class="small">
-          Sunset times are calculated locally in your browser, so the page does not rely on a daily API request.
-        </p>
-      </div>
-    </section>
-  </main>
-
-  <script src="app.js?v=dark-dashboard"></script>
-</body>
-</html>
+<!doctype html><html lang=en-GB><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Longer Days — Sunset almanac</title>
+<link rel=stylesheet href="https://fonts.googleapis.com/css2?family=IM+Fell+Double+Pica:ital@0;1&family=Nunito+Sans:wght@400;600;700;800&display=swap">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f7f6f1;color:#191917;font:16px 'Nunito Sans',Arial,sans-serif}body:after{content:'';position:fixed;inset:0;pointer-events:none;background:url("data:image/svg+xml,%3Csvg viewBox='0 0 160 160' xmlns='http://www.w3.org/2000/svg' width='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23000' filter='url(%23n)' opacity='.95' d='M0 0h160v160H0z'/%3E%3C/svg%3E");opacity:.12}
+.wrap{width:min(87%,1280px);margin:auto}header,.row,nav,form{display:flex;align-items:center;justify-content:space-between;gap:12px}header{height:86px;border-bottom:1px solid #19191744}h1,h2,header strong{font:normal 30px 'IM Fell Double Pica',Georgia,serif;letter-spacing:-.04em;margin:0}header strong{display:flex;align-items:center;gap:12px}button,input{font:inherit;color:inherit;background:none;border:1px solid #8888;border-radius:30px;padding:9px 16px}button{cursor:pointer;font-size:14px;font-weight:700}button:hover{border-color:currentColor}button svg{vertical-align:middle;margin-right:6px}
+article{position:relative;padding:clamp(45px,5vw,80px) 0;isolation:isolate}small,time,footer{font:12px/1.5 'SFMono-Regular',Consolas,monospace;letter-spacing:.09em;text-transform:uppercase}time{display:flex;align-items:center;gap:10px}time:before{content:'';width:8px;height:8px;background:#ff7046;border-radius:50%}h1{font-size:clamp(65px,7.5vw,116px);line-height:.95;margin:26px 0 20px}p{margin:0;line-height:1.6;font-size:18px}#art{position:absolute;right:0;top:9%;height:82%;width:41%;z-index:-1}aside{display:grid;grid-template-columns:repeat(4,1fr);padding:28px 0 36px;border-top:1px solid #19191744}aside div+div{border-left:1px solid #19191733;padding-left:3vw}aside small{color:#575751}output{display:block;font:600 clamp(28px,3vw,48px) 'Nunito Sans',Arial;letter-spacing:-.05em;margin-top:6px;font-variant-numeric:tabular-nums}
+section{background:#171719;color:#f7f6f1;padding:48px 0 34px}h2{font-size:clamp(36px,4vw,60px)}nav{gap:2px;border:1px solid #ffffff40;padding:4px;border-radius:30px}nav button{border:0;color:#ccc}nav button[aria-pressed=true],nav button:hover{background:#f7f6f1;color:#171719}#plot{position:relative;margin-top:22px}canvas{width:100%;display:block;height:315px;touch-action:pan-y}#tip{position:absolute;pointer-events:none;background:#faf9f4;color:#171719;padding:7px 12px;border-radius:6px;font:13px monospace}footer{color:#bbb;border-top:1px solid #ffffff30;margin-top:22px;padding-top:22px;font-size:11px}dialog{background:#f7f6f1;border:0;border-radius:18px;width:min(420px,94vw);padding:26px}dialog::backdrop{background:#0008}form{flex-wrap:wrap}label{width:48%}input{width:100%;margin-top:6px}dialog nav{margin:18px 0}#err{font-size:14px;color:#983811}
+@media(max-width:760px){header{height:68px}header strong{font-size:23px;gap:6px}header svg{max-width:28px}button{padding:8px 11px;font-size:13px}article{padding:32px 0 12px}h1{font-size:11.3vw;margin:18px 0 12px}p{font-size:16px}#art{position:static;width:100%;height:48vw;margin-top:14px}aside{grid-template-columns:1fr 1fr;row-gap:22px;padding:20px 0}aside div:nth-child(odd){border:0;padding:0}aside div:nth-child(even){padding-left:16px}small,time{font-size:10px}section{padding-top:30px}section .row{align-items:start;flex-direction:column}canvas{height:245px}}
+.social{display:flex;justify-content:center;gap:6px;margin-top:18px}.social a{display:grid;place-items:center;width:44px;height:44px;color:inherit;border-radius:50%}.social a:hover,.social a:focus-visible{background:#ffffff14}.social a:focus-visible{outline:2px solid currentColor}
+#place{width:min(490px,94vw);padding:22px;color:#181818;max-height:90dvh;overscroll-behavior:contain}#locationTitle{font-size:32px}#place button{min-height:44px;color:#181818;background:#fffefa;border:1px solid #c7c5be;font-size:15px;font-weight:700}#place .close{width:44px;padding:0;font-size:23px}#choices{display:grid;grid-template-columns:1fr 1fr;gap:6px 8px}#choices button{text-align:left;border-radius:9px;padding:8px 12px}#place button:hover{background:#e7e5dc;border-color:#555}#place button:focus-visible{outline:3px solid #5040bd;outline-offset:1px}#place #near{width:100%;margin:16px 0 12px;background:#191919;color:white;border:0}#place #near:hover{background:#393939}#choices button[aria-pressed=true]{background:#e1e0ff;color:#241955;border-color:#574b9d}#err:not(:empty){margin-bottom:12px}#city{white-space:nowrap}body:has(dialog[open]){overflow:hidden}
+@media(max-width:500px){#place{padding:14px}#choices button{font-size:14px;padding:7px}header button{padding:7px 9px}header strong{white-space:nowrap}}@media(max-width:375px){header button svg{display:none}header strong{font-size:20px}header{gap:4px}#choices button{font-size:13px}}
+</style>
+<main class=wrap><header><strong><svg width="40" height="34" viewBox="0 0 40 34" stroke="currentColor" stroke-width="2"><path d="M1 24H39M6 29H34M20 1v7M4 9l5 5M36 9l-5 5M11 3l3 6M29 3l-3 6M0 17l6 2M40 17l-6 2M10 24a10 10 0 0 1 20 0" fill="currentColor"/></svg>Longer Days</strong><button onclick="place.showModal()"><svg width="16" height="18" viewBox="0 0 16 18" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 17Q1 11 1 8a7 7 0 1 1 14 0Q15 11 8 17"/><circle cx="8" cy="8" r="2.4"/></svg><span id=city>London</span> ⌄</button></header>
+<article><time id=dateLabel></time><h1>The days are<br>getting <i id=trend>longer.</i></h1><p id=summary></p>
+<svg id=art viewBox="0 0 460 330" aria-hidden="true"><defs><linearGradient id=sky x2="0" y2="1"><stop stop-color="#ffcf55"/><stop offset=".29" stop-color="#ff8250"/><stop offset=".54" stop-color="#fa548d"/><stop offset=".79" stop-color="#9946eb"/><stop offset="1" stop-color="#374cfd"/></linearGradient><clipPath id=disk><circle cx="230" cy="224" r="184"/></clipPath></defs>
+<g fill="none" stroke="#333" stroke-width=".8"><path d="M0 224h460"/></g><g clip-path="url(#disk)"><path fill="url(#sky)" d="M0 40h460v183H0z"/></g><g id=waves></g></svg></article>
+<aside><div><small>Sunrise</small><output id=rise></output></div><div><small>Sunset</small><output id=setTime></output></div><div><small>Daylight</small><output id=duration></output></div><div><small>Sunset vs yesterday</small><output id=change></output></div></aside></main>
+<section><div class=wrap><div class=row><h2>Sunset through the year</h2><nav><button data-n=30>30 days</button><button data-n=90>90 days</button><button data-n=0>Full year</button></nav></div><div id=plot><canvas id=chart tabindex=0 aria-label="Sunset times. Use left and right arrows to explore dates."></canvas><div id=tip></div></div><footer><div id=note></div>
+<div class="social">
+<a href="https://x.com/jmortimer87" aria-label="James Mortimer on X" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="currentColor"><path d="M18.9 2H22l-7.1 8.1L23.25 22H16.7l-5.13-7.3L5.18 22H2.05l8.06-9.2L2.1 2h6.71l4.7 6.35L18.9 2ZM17.8 20h1.8L7.76 3.9H5.82Z" fill-rule="evenodd"/></svg></a>
+<a href="https://www.instagram.com/jmortimer87" aria-label="James Mortimer on Instagram" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5.5"/><circle cx="12" cy="12" r="4.65"/><circle cx="18" cy="6" r="1.25" fill="currentColor" stroke="none"/></svg></a>
+</div></footer></div></section>
+<dialog id="place" aria-labelledby="locationTitle"><div class="row"><h2 id="locationTitle">Choose location</h2><button class="close" aria-label="Close" onclick="place.close()">×</button></div>
+<button id="near" onclick="locate()">◎　Use my location</button><p id="err" role="status"></p>
+<div id="choices"><button onclick="choose(0)">🇳🇱 Amsterdam</button><button onclick="choose(1)">🇨🇳 Beijing</button><button onclick="choose(2)">🇩🇪 Berlin</button><button onclick="choose(3)">🇬🇧 Brighton</button><button onclick="choose(4)">🇪🇬 Cairo</button><button onclick="choose(5)">🇮🇳 Delhi</button><button onclick="choose(6)">🇦🇪 Dubai</button><button onclick="choose(7)">🇹🇷 Istanbul</button><button onclick="choose(8)">🇬🇧 London</button><button onclick="choose(9)">🇺🇸 Los Angeles</button><button onclick="choose(10)">🇪🇸 Madrid</button><button onclick="choose(11)">🇺🇸 New York</button><button onclick="choose(12)">🇫🇷 Paris</button><button onclick="choose(13)">🇯🇵 Tokyo</button><button onclick="choose(14)">🇨🇦 Toronto</button></div></dialog>
+<script>
+const $=s=>document.getElementById(s),D=86400000,R=Math.PI/180,fmt=(d,o)=>new Date(d).toLocaleDateString('en-GB',{timeZone:'UTC',...o}),short=d=>fmt(d,{day:'numeric',month:'short'})
+let zone,today,year,localClock,requestId=0
+const cities=[["🇳🇱 Amsterdam",52.3676,4.9041,"Europe/Amsterdam"],["🇨🇳 Beijing",39.9042,116.4074,"Asia/Shanghai"],["🇩🇪 Berlin",52.52,13.405,"Europe/Berlin"],["🇬🇧 Brighton",50.8225,-0.1372,"Europe/London"],["🇪🇬 Cairo",30.0444,31.2357,"Africa/Cairo"],["🇮🇳 Delhi",28.6139,77.209,"Asia/Kolkata"],["🇦🇪 Dubai",25.2048,55.2708,"Asia/Dubai"],["🇹🇷 Istanbul",41.0082,28.9784,"Europe/Istanbul"],["🇬🇧 London",51.5074,-0.1278,"Europe/London"],["🇺🇸 Los Angeles",34.0522,-118.2437,"America/Los_Angeles"],["🇪🇸 Madrid",40.4168,-3.7038,"Europe/Madrid"],["🇺🇸 New York",40.7128,-74.006,"America/New_York"],["🇫🇷 Paris",48.8566,2.3522,"Europe/Paris"],["🇯🇵 Tokyo",35.6762,139.6503,"Asia/Tokyo"],["🇨🇦 Toronto",43.6532,-79.3832,"America/Toronto"]]
+function choose(i){const [name,x,y,tz]=cities[i];apply(x,y,name,tz)}
+for(let i=0;i<15;i++){let w=365-i*21+12*Math.sin(i*4);$('waves').innerHTML+='<rect x="'+(230-w/2+9*Math.sin(i*7))+'" y="'+(229+i*6.6)+'" width="'+w+'" height="'+(5-i*.28)+'" fill="hsl('+(246-i*4)+' 88% 61%)"/>'}
+let a,b,n=0,data,index,points,selected
+function solar(d){
+function event(sign){
+let minutes=720-4*b
+for(let i=0;i<3;i++){
+const T=(d/D-10957.5+minutes/1440)/36525,L=(280.46646+T*(36000.76983+.0003032*T))*R,M=(357.52911+T*(35999.05029-.0001537*T))*R,e=.016708634-T*(.000042037+.0000001267*T),w=(125.04-1934.136*T)*R,
+ob=(23+26/60+(21.448-T*(46.815+T*(.00059-.001813*T)))/3600+.00256*Math.cos(w))*R,
+lambda=L+R*((1.914602-T*(.004817+.000014*T))*Math.sin(M)+(.019993-.000101*T)*Math.sin(2*M)+.000289*Math.sin(3*M)-.00569-.00478*Math.sin(w)),
+dec=Math.asin(Math.sin(ob)*Math.sin(lambda)),y=Math.tan(ob/2)**2,
+eq=4/R*(y*Math.sin(2*L)-2*e*Math.sin(M)+4*e*y*Math.sin(M)*Math.cos(2*L)-.5*y*y*Math.sin(4*L)-1.25*e*e*Math.sin(2*M)),
+h=Math.acos((Math.sin(-.8333*R)-Math.sin(a*R)*Math.sin(dec))/(Math.cos(a*R)*Math.cos(dec)))/R
+minutes=720-4*b-eq+sign*4*h
+}
+return minutes
+}
+const sunrise=event(-1),sunset=event(1)
+function local(x){if(!Number.isFinite(x))return NaN;let p=localClock.format(new Date(d+Math.floor(x)*60000)).split(':');return +p[0]*60+ +p[1]}
+return {d,r:local(sunrise),s:local(sunset),len:Math.round(sunset-sunrise)}}
+const clock=x=>String(Math.floor(x/60)).padStart(2,'0')+':'+String(x%60).padStart(2,'0')
+function baseline(day){const y=new Date(day).getUTCFullYear();return Date.UTC(day<Date.UTC(y,11,21)?y-1:y,11,21)}
+function apply(x,y,name,tz){
+requestId++;a=x;b=y;zone=tz
+localClock=new Intl.DateTimeFormat('en-GB',{timeZone:zone,hour:'2-digit',minute:'2-digit',hourCycle:'h23'})
+today=Date.parse(new Date().toLocaleDateString('sv-SE',{timeZone:zone})+'T00:00Z');year=new Date(today).getUTCFullYear()
+$('city').textContent=name
+document.querySelectorAll('#choices button').forEach((btn,i)=>btn.setAttribute('aria-pressed',cities[i][0]===name))
+$('place').close();$('err').textContent='';$('near').disabled=false
+let v=solar(today),prev=solar(today-D),up=solar(today+3*D).len>=solar(today-3*D).len,base=baseline(today)
+let delta=v.s-solar(base).s,k=v.s-prev.s
+$('dateLabel').textContent=fmt(today,{weekday:'long',day:'numeric',month:'long',year:'numeric'})
+$('trend').textContent=up?'longer.':'shorter.'
+$('summary').innerHTML=Number.isFinite(delta)?"Today’s sunset is <b>"+(delta?Math.abs(delta)+' minute'+(Math.abs(delta)==1?'':'s')+(delta>0?' later':' earlier')+' than':'at the same time as')+"</b> on 21 December "+new Date(base).getUTCFullYear()+".":'Sunrise or sunset unavailable at this latitude.'
+;[ ['rise',v.r],['setTime',v.s],['duration',v.len],['change',k]].forEach(([id,z])=>$(id).textContent=!isFinite(z)?'—':id=='duration'?Math.floor(z/60)+'h '+z%60+'m':id=='change'?(z>0?'+':'')+z+' min':clock(z))
+range(n)}
+function range(num){n=num;document.querySelectorAll('[data-n]').forEach(el=>el.setAttribute('aria-pressed',+el.dataset.n===n));let start=n?today-(n-1)*D:Date.UTC(year,0,1);data=Array.from({length:n||(Date.UTC(year+1,0,1)-start)/D},(_,i)=>solar(start+i*D));selected=index=(today-start)/D;$('note').textContent=short(start)+' – '+short(data.at(-1).d)+' '+year+' · '+zone.replaceAll('_',' ')+' · Local time';draw()}
+function draw(){let c=$('chart'),w=c.clientWidth,h=c.clientHeight,q=devicePixelRatio;c.width=w*q;c.height=h*q;let ctx=c.getContext('2d');ctx.scale(q,q);let vals=data.map(v=>v.s).filter(Number.isFinite),lo=Math.floor(Math.min(...(vals.length?vals:[0]))/60)*60,hi=Math.ceil(Math.max(...(vals.length?vals:[1440]))/60)*60;if(hi===lo)hi+=60
+let X=i=>48+(w-60)*i/(data.length-1),Y=s=>h-36-(h-76)*(s-lo)/(hi-lo)
+ctx.font='11px monospace';ctx.fillStyle='#aaa';for(let j=0;j<=4;j++){let s=Math.round(lo+(hi-lo)*j/4);ctx.fillText(clock(s),0,Y(s)+4)}
+ctx.fillStyle='#ffffff35';for(let x=48;x<w;x+=10)for(let y=40;y<=h-35;y+=10)ctx.fillRect(x,y,1,1)
+data.forEach(({d},i)=>{let dt=new Date(d);if(n?i%Math.ceil(n/(w<550?4:7))===0:dt.getUTCDate()==1&&dt.getUTCMonth()%(w<550?3:1)==0){ctx.fillStyle='#bbb';ctx.fillText(n?short(d):fmt(d,{month:'short'}),X(i)-8,h-8)}})
+let g=ctx.createLinearGradient(48,0,w,0);['#52f6ef','#498aff','#9863ff','#ec60dc','#ff647f','#ffbb63'].forEach((v,i)=>g.addColorStop(i/5,v));ctx.strokeStyle=g;ctx.lineWidth=3;ctx.lineJoin='round';ctx.beginPath();points=data.map(({s},i)=>{let x=X(i),y=Y(s);if(isFinite(s)){if(!i||!isFinite(data[i-1].s))ctx.moveTo(x,y);else ctx.lineTo(x,y)}return [x,y]});ctx.stroke()
+let [x,y]=points[selected],v=data[selected],tip=$('tip');tip.hidden=!isFinite(y);if(tip.hidden)return;ctx.beginPath();ctx.strokeStyle='#ffffff66';ctx.lineWidth=1;ctx.setLineDash([3,4]);ctx.moveTo(x,y);ctx.lineTo(x,h-36);ctx.stroke();ctx.beginPath();ctx.arc(x,y,5,0,7);ctx.shadowBlur=14;ctx.shadowColor='#fff';ctx.fillStyle='white';ctx.fill();tip.textContent=(selected===index?'Today':short(v.d))+' · '+clock(v.s);tip.style.left=Math.max(0,Math.min(w-tip.offsetWidth,x-tip.offsetWidth/2))+'px';tip.style.top=y-40+'px'}
+document.querySelectorAll('[data-n]').forEach(el=>el.onclick=()=>range(+el.dataset.n))
+$('chart').onpointermove=e=>{selected=Math.max(0,Math.min(data.length-1,Math.round((e.offsetX-48)/($('chart').clientWidth-60)*(data.length-1))));draw()}
+$('chart').onpointerleave=e=>{if(e.pointerType=='mouse'){selected=index;draw()}}
+$('chart').onkeydown=e=>{if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();selected=Math.max(0,Math.min(data.length-1,selected+(e.key=='ArrowLeft'?-1:1)));draw()}}
+$('place').addEventListener('close',()=>{requestId++;$('near').disabled=false;$('err').textContent=''})
+function locate(){
+const id=++requestId
+const fail=()=>{if(id!==requestId)return;$('near').disabled=false;$('err').textContent='Location unavailable. Allow location access in your browser or choose a city below.'}
+$('near').disabled=true;$('err').textContent='Finding your location…'
+if(!navigator.geolocation)return fail()
+try{navigator.geolocation.getCurrentPosition(p=>{
+if(id===requestId&&$('place').open)apply(p.coords.latitude,p.coords.longitude,'My location',Intl.DateTimeFormat().resolvedOptions().timeZone)
+},fail,{timeout:10000,maximumAge:60000})}catch{fail()}
+}
+choose(8);window.onresize=draw
+</script></html>
